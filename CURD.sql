@@ -152,33 +152,15 @@ VALUES
 
 -- Assign instructor
 -- Had to add a section to assign an instructors
-INSERT INTO section(
-    course_id,
-    sec_id,
-    semester,
-    section_year
-)
-VALUES(
-    'CS10001',
-    '1',
-    'Summer',
-    2026
-);
+INSERT INTO
+    section (course_id, sec_id, semester, section_year)
+VALUES
+    ('CS10001', '1', 'Summer', 2026);
 
-INSERT INTO teaches(
-    ID,
-    course_id,
-    sec_id,
-    semester,
-    teaches_year
-)
-VALUES(
-    '10001',
-    'CS10001',
-    '1',
-    'Summer',
-    2026
-);
+INSERT INTO
+    teaches (ID, course_id, sec_id, semester, teaches_year)
+VALUES
+    ('10001', 'CS10001', '1', 'Summer', 2026);
 
 -- Withdraw
 DELETE FROM takes
