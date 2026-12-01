@@ -1,17 +1,16 @@
-{% extends  '/include/layout.html' %}
-{% block content %}
-    <title>This is the login page</title>
-    
-    <body>
-        <div style="width:800px; margin:0 auto; background-color:rgb(246, 84, 84);margin-bottom: 20%;margin-top: 20%;">
-            Login page
+{% extends 'include/layout.html' %}
 
-            <form action="/user/" method="post">
-                <label for="fusername">Username:</label><br>
-                    <input type="text" id="fusername" name="fusername" value=""><br>
-                <label for="fpassword">Password:</label><br>
-                    <input type="password" id="fpassword" name="fpassword" value=""><br><br>
-                <input type="submit" value="Click me">
-            </form> 
-        </div>    
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; height: 60vh;">
+    <div style="background-color: #d3d3d3; padding: 40px; border-radius: 8px;">
+        <h3>Login page</h3>
+        <label for="fusername">Username:</label><br>
+        <input type="text" id="fusername" name="username"><br><br>
+
+        <label for="fpassword">Password:</label><br>
+        <input type="password" id="fpassword" name="password"><br><br>
+
+        <button type="submit">Log-in</button>
+    </div>
+</div>
 {% endblock %}
