@@ -152,3 +152,28 @@ CREATE TABLE
         FOREIGN KEY (i_ID) REFERENCES instructor (ID) ON DELETE SET NULL,
         FOREIGN KEY (s_ID) REFERENCES student (ID) ON DELETE CASCADE
     );
+
+-- Administrator profile (the PDF gives administrators "modify personal information, except ID")
+CREATE TABLE
+    administrator (
+        ID VARCHAR(5) NOT NULL,
+        first_name VARCHAR(20) NOT NULL,
+        middle_initial CHAR(1),
+        last_name VARCHAR(20) NOT NULL,
+        phone_number VARCHAR(12),
+        email VARCHAR(40) NOT NULL,
+        street VARCHAR(20) NOT NULL,
+        city VARCHAR(20) NOT NULL,
+        state VARCHAR(20) NOT NULL,
+        zip VARCHAR(20) NOT NULL,
+        PRIMARY KEY (ID)
+    );
+
+
+CREATE TABLE users (
+    user_id VARCHAR(5) NOT NULL,
+    username VARCHAR(40) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(10) NOT NULL CHECK (role IN ('admin', 'instructor', 'student')),
+    PRIMARY KEY (user_id)
+);
