@@ -1,0 +1,17 @@
+{% extends  '/include/layout.html' %}
+{% block content %}
+    <title>This is the login page</title>
+    
+    <body>
+        <div style="width:800px; margin:0 auto; background-color:rgb(246, 84, 84);margin-bottom: 20%;margin-top: 20%;">
+            Login page
+
+            <form action="/user/" method="post">
+                <label for="fusername">Username:</label><br>
+                    <input type="text" id="fusername" name="fusername" value=""><br>
+                <label for="fpassword">Password:</label><br>
+                    <input type="password" id="fpassword" name="fpassword" value=""><br><br>
+                <input type="submit" value="Click me">
+            </form> 
+        </div>    
+{% endblock %}
