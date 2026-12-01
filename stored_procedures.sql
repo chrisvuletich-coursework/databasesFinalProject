@@ -252,6 +252,73 @@ BEGIN
     END IF;
 END//
 
+DROP PROCEDURE IF EXISTS create_course//
+
+CREATE PROCEDURE create_course(
+    IN p_course_id VARCHAR(8),
+    IN p_title VARCHAR(50),
+    IN p_dept_name VARCHAR(20),
+    IN p_credits INT
+)
+BEGIN
+    INSERT INTO course (
+        course_id, title, dept_name, credits
+    )
+    VALUES (
+        p_course_id, p_title, p_dept_name, p_credits
+    );
+END//
+
+DROP PROCEDURE IF EXISTS read_course//
+
+CREATE PROCEDURE read_course(
+    IN p_course_id VARCHAR(8)
+)
+BEGIN
+    SELECT *
+    FROM course
+    WHERE course_id = p_course_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_course//
+
+CREATE PROCEDURE update_course(
+    IN p_course_id VARCHAR(8),
+    IN p_title VARCHAR(50),
+    IN p_dept_name VARCHAR(20),
+    IN p_credits INT
+)
+BEGIN
+    UPDATE course
+    SET title = p_title,
+        dept_name = p_dept_name,
+        credits = p_credits
+    WHERE course_id = p_course_id;
+END//
+
+DROP PROCEDURE IF EXISTS delete_course//
+
+CREATE PROCEDURE delete_course(
+    IN p_course_id VARCHAR(8)
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM section
+        WHERE course_id = p_course_id
+    ) OR EXISTS (
+        SELECT 1 FROM prereq
+        WHERE course_id = p_course_id
+           OR prereq_id = p_course_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+            'Cannot delete course with active records';
+    ELSE
+        DELETE FROM course
+        WHERE course_id = p_course_id;
+    END IF;
+END//
+
 DROP PROCEDURE IF EXISTS enroll_student//
 
 CREATE PROCEDURE enroll_student(
@@ -292,6 +359,44 @@ BEGIN
     );
 END//
 
+DROP PROCEDURE IF EXISTS modify_instructor_assignment//
+
+CREATE PROCEDURE modify_instructor_assignment(
+    IN p_old_instructor_id VARCHAR(5),
+    IN p_new_instructor_id VARCHAR(5),
+    IN p_course_id VARCHAR(8),
+    IN p_sec_id VARCHAR(8),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    UPDATE teaches
+    SET ID = p_new_instructor_id
+    WHERE ID = p_old_instructor_id
+      AND course_id = p_course_id
+      AND sec_id = p_sec_id
+      AND semester = p_semester
+      AND teaches_year = p_year;
+END//
+
+DROP PROCEDURE IF EXISTS remove_instructor_assignment//
+
+CREATE PROCEDURE remove_instructor_assignment(
+    IN p_instructor_id VARCHAR(5),
+    IN p_course_id VARCHAR(8),
+    IN p_sec_id VARCHAR(8),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    DELETE FROM teaches
+    WHERE ID = p_instructor_id
+      AND course_id = p_course_id
+      AND sec_id = p_sec_id
+      AND semester = p_semester
+      AND teaches_year = p_year;
+END//
+
 DROP PROCEDURE IF EXISTS withdraw_student//
 
 CREATE PROCEDURE withdraw_student(
@@ -329,5 +434,232 @@ BEGIN
       AND semester = p_semester
       AND takes_year = p_year;
 END//
+
+DROP PROCEDURE IF EXISTS create_classroom//
+
+CREATE PROCEDURE create_classroom(
+    IN p_building VARCHAR(15),
+    IN p_room_number VARCHAR(7),
+    IN p_capacity INT
+)
+BEGIN
+    INSERT INTO classroom (
+        building, room_number, capacity
+    )
+    VALUES (
+        p_building, p_room_number, p_capacity
+    );
+END//
+
+DROP PROCEDURE IF EXISTS read_classroom//
+
+CREATE PROCEDURE read_classroom(
+    IN p_building VARCHAR(15),
+    IN p_room_number VARCHAR(7)
+)
+BEGIN
+    SELECT *
+    FROM classroom
+    WHERE building = p_building
+      AND room_number = p_room_number;
+END//
+
+DROP PROCEDURE IF EXISTS update_classroom//
+
+CREATE PROCEDURE update_classroom(
+    IN p_building VARCHAR(15),
+    IN p_room_number VARCHAR(7),
+    IN p_capacity INT
+)
+BEGIN
+    UPDATE classroom
+    SET capacity = p_capacity
+    WHERE building = p_building
+      AND room_number = p_room_number;
+END//
+
+DROP PROCEDURE IF EXISTS delete_classroom//
+
+CREATE PROCEDURE delete_classroom(
+    IN p_building VARCHAR(15),
+    IN p_room_number VARCHAR(7)
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM section
+        WHERE building = p_building
+          AND room_number = p_room_number
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+            'Cannot delete classroom assigned to a section';
+    ELSE
+        DELETE FROM classroom
+        WHERE building = p_building
+          AND room_number = p_room_number;
+    END IF;
+END//
+
+DROP PROCEDURE IF EXISTS create_department//
+
+CREATE PROCEDURE create_department(
+    IN p_dept_name VARCHAR(20),
+    IN p_building VARCHAR(15),
+    IN p_budget DECIMAL(12,2),
+    IN p_college VARCHAR(60),
+    IN p_phone VARCHAR(12)
+)
+BEGIN
+    INSERT INTO department (
+        dept_name, building, budget, college, phone
+    )
+    VALUES (
+        p_dept_name, p_building, p_budget, p_college, p_phone
+    );
+END//
+
+DROP PROCEDURE IF EXISTS read_department//
+
+CREATE PROCEDURE read_department(
+    IN p_dept_name VARCHAR(20)
+)
+BEGIN
+    SELECT *
+    FROM department
+    WHERE dept_name = p_dept_name;
+END//
+
+DROP PROCEDURE IF EXISTS update_department//
+
+CREATE PROCEDURE update_department(
+    IN p_dept_name VARCHAR(20),
+    IN p_building VARCHAR(15),
+    IN p_budget DECIMAL(12,2),
+    IN p_college VARCHAR(60),
+    IN p_phone VARCHAR(12)
+)
+BEGIN
+    UPDATE department
+    SET building = p_building,
+        budget = p_budget,
+        college = p_college,
+        phone = p_phone
+    WHERE dept_name = p_dept_name;
+END//
+
+DROP PROCEDURE IF EXISTS delete_department//
+
+CREATE PROCEDURE delete_department(
+    IN p_dept_name VARCHAR(20)
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM instructor
+        WHERE dept_name = p_dept_name
+    ) OR EXISTS (
+        SELECT 1 FROM student
+        WHERE dept_name = p_dept_name
+    ) OR EXISTS (
+        SELECT 1 FROM course
+        WHERE dept_name = p_dept_name
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+            'Cannot delete department with active records';
+    ELSE
+        DELETE FROM department
+        WHERE dept_name = p_dept_name;
+    END IF;
+END//
+
+DROP PROCEDURE IF EXISTS create_time_slot//
+
+CREATE PROCEDURE create_time_slot(
+    IN p_time_slot_id VARCHAR(4),
+    IN p_day VARCHAR(1),
+    IN p_start_hr INT,
+    IN p_start_min INT,
+    IN p_end_hr INT,
+    IN p_end_min INT
+)
+BEGIN
+    INSERT INTO time_slot (
+        time_slot_id, time_slot_day,
+        start_hr, start_min,
+        end_hr, end_min
+    )
+    VALUES (
+        p_time_slot_id, p_day,
+        p_start_hr, p_start_min,
+        p_end_hr, p_end_min
+    );
+END//
+
+DROP PROCEDURE IF EXISTS read_time_slot//
+
+CREATE PROCEDURE read_time_slot(
+    IN p_time_slot_id VARCHAR(4)
+)
+BEGIN
+    SELECT *
+    FROM time_slot
+    WHERE time_slot_id = p_time_slot_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_time_slot//
+
+CREATE PROCEDURE update_time_slot(
+    IN p_time_slot_id VARCHAR(4),
+    IN p_old_day VARCHAR(1),
+    IN p_old_start_hr INT,
+    IN p_old_start_min INT,
+    IN p_new_day VARCHAR(1),
+    IN p_new_start_hr INT,
+    IN p_new_start_min INT,
+    IN p_end_hr INT,
+    IN p_end_min INT
+)
+BEGIN
+    UPDATE time_slot
+    SET time_slot_day = p_new_day,
+        start_hr = p_new_start_hr,
+        start_min = p_new_start_min,
+        end_hr = p_end_hr,
+        end_min = p_end_min
+    WHERE time_slot_id = p_time_slot_id
+      AND time_slot_day = p_old_day
+      AND start_hr = p_old_start_hr
+      AND start_min = p_old_start_min;
+END//
+
+DROP PROCEDURE IF EXISTS delete_time_slot//
+
+CREATE PROCEDURE delete_time_slot(
+    IN p_time_slot_id VARCHAR(4),
+    IN p_day VARCHAR(1),
+    IN p_start_hr INT,
+    IN p_start_min INT
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM section
+        WHERE time_slot_id = p_time_slot_id
+    ) AND (
+        SELECT COUNT(*) FROM time_slot
+        WHERE time_slot_id = p_time_slot_id
+    ) <= 1 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+            'Cannot delete time slot assigned to a section';
+    ELSE
+        DELETE FROM time_slot
+        WHERE time_slot_id = p_time_slot_id
+          AND time_slot_day = p_day
+          AND start_hr = p_start_hr
+          AND start_min = p_start_min;
+    END IF;
+END//
+
+
 
 DELIMITER ;
