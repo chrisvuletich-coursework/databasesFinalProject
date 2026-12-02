@@ -1,0 +1,57 @@
+{% extends 'include/layout.html' %}
+{% block content %}
+<h1>{{ title }}</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>{{ 'Edit' if editing else 'Add' }} {{ singular }}</h5>
+        <form method="post" action="{{ base_url }}{{ 'update' if editing else 'create' }}" class="row g-3">
+            {% if editing %}<input type="hidden" name="pk" value="{{ editing._pk }}">{% endif %}
+            {% for f in fields %}
+            <div class="col-md-3">
+                <label class="form-label">{{ f.label }}</label>
+                {% if f.type == 'select' %}
+                <select class="form-select" name="{{ f.name }}" {{ 'required' if f.required }} {{ 'disabled' if editing and f.key }}>
+                    <option value="">-- choose --</option>
+                    {% for o in f.options %}
+                    <option {{ 'selected' if editing and editing[f.name]|string == o|string }}>{{ o }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <input class="form-control" type="{{ f.type or 'text' }}" name="{{ f.name }}"
+                       value="{{ editing[f.name] if editing and editing[f.name] is not none else '' }}"
+                       {{ 'required' if f.required }} {{ 'readonly' if editing and f.key }}>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div class="col-12">
+                <button class="btn btn-dark" type="submit">{{ 'Save' if editing else 'Add' }}</button>
+                {% if editing %}<a class="btn btn-outline-secondary" href="{{ base_url }}">Cancel</a>{% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-striped bg-white">
+    <thead>
+        <tr>{% for c in columns %}<th>{{ c.label }}</th>{% endfor %}<th></th></tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            {% for c in columns %}<td>{{ row[c.key] if row[c.key] is not none else '' }}</td>{% endfor %}
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-dark" href="{{ base_url }}?edit={{ row._pk|urlencode }}">Edit</a>
+                <form method="post" action="{{ base_url }}delete" class="d-inline"
+                      onsubmit="return confirm('Delete this {{ singular|lower }}?');">
+                    <input type="hidden" name="pk" value="{{ row._pk }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ columns|length + 1 }}">Nothing here yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

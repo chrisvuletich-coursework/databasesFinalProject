@@ -1,8 +1,51 @@
-{% extends  '/include/layout.html' %}
+{% extends 'include/layout.html' %}
 {% block content %}
-    <title>This is the admin page</title>
-    <h1> {{ data }} </h1>
+<h1>Administrator</h1>
 
-    <p>Hello {{ data }}, let's get started with your profile</p>
-    
+<h4 class="mt-4">Teaching assignments</h4>
+<form method="post" action="/admin/teaching/assign" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select class="form-select" name="instructor_id" required>
+            <option value="">Instructor...</option>
+            {% for i in instructors %}<option value="{{ i.id }}">{{ i.id }} - {{ i.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="section" required>
+            <option value="">Section...</option>
+            {% for s in sections %}<option value="{{ s.key }}">{{ s.course_id }} sec {{ s.sec_id }} - {{ s.semester }} {{ s.year }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-dark" type="submit">Assign</button></div>
+</form>
+<table class="table table-striped bg-white">
+    <thead><tr><th>Course</th><th>Section</th><th>Semester</th><th>Year</th><th>Instructor</th><th>Change to</th><th></th></tr></thead>
+    <tbody>
+        {% for a in assignments %}
+        <tr>
+            <td>{{ a.course_id }}</td><td>{{ a.sec_id }}</td><td>{{ a.semester }}</td><td>{{ a.year }}</td>
+            <td>{{ a.instructor_id }} - {{ a.instructor_name }}</td>
+            <td>
+                <form method="post" action="/admin/teaching/modify" class="d-flex gap-2">
+                    <input type="hidden" name="pk" value="{{ a._pk }}">
+                    <select class="form-select form-select-sm" name="new_instructor_id" required>
+                        <option value="">Instructor...</option>
+                        {% for i in instructors if i.id != a.instructor_id %}<option value="{{ i.id }}">{{ i.id }} - {{ i.name }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-outline-dark" type="submit">Change</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" action="/admin/teaching/remove" onsubmit="return confirm('Remove this assignment?');">
+                    <input type="hidden" name="pk" value="{{ a._pk }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No assignments yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
 {% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'include/layout.html' %}
+{% block content %}
+<h1>Student</h1>
+
+<form method="get" action="/student/" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select class="form-select" name="semester">
+            {% for s in ['Fall', 'Spring', 'Summer', 'Winter'] %}<option {{ 'selected' if s == semester }}>{{ s }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><input class="form-control" style="width:100px" type="number" name="year" value="{{ year }}"></div>
+    <div class="col-auto"><button class="btn btn-dark" type="submit">Show</button></div>
+</form>
+
+<h4>My courses - {{ semester }} {{ year }}</h4>
+<table class="table table-striped bg-white">
+    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Credits</th><th>Status</th><th>Final grade</th><th></th></tr></thead>
+    <tbody>
+        {% for c in courses %}
+        <tr>
+            <td>{{ c.course_id }}</td><td>{{ c.title }}</td><td>{{ c.sec_id }}</td><td>{{ c.credits }}</td>
+            <td>{{ 'Completed' if c.grade else 'In progress' }}</td>
+            <td>{{ c.grade or '' }}</td>
+            <td>
+                {% if not c.grade %}
+                <form method="post" action="/student/drop/" onsubmit="return confirm('Drop {{ c.course_id }}?');">
+                    <input type="hidden" name="course_id" value="{{ c.course_id }}">
+                    <input type="hidden" name="sec_id" value="{{ c.sec_id }}">
+                    <input type="hidden" name="semester" value="{{ c.semester }}">
+                    <input type="hidden" name="year" value="{{ c.year }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Drop</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No courses in {{ semester }} {{ year }}.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-5">Available sections - {{ semester }} {{ year }}</h4>
+<table class="table table-striped bg-white">
+    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Credits</th><th>Instructor</th><th>Room</th><th>Time</th><th>Prerequisites</th><th></th></tr></thead>
+    <tbody>
+        {% for s in sections %}
+        <tr>
+            <td>{{ s.course_id }}</td><td>{{ s.title }}</td><td>{{ s.sec_id }}</td><td>{{ s.credits }}</td>
+            <td>{{ s.instructor or '' }}</td><td>{{ s.room or '' }}</td><td>{{ s.time or '' }}</td><td>{{ s.prereqs or '' }}</td>
+            <td>
+                {% if s.registered %}Registered{% else %}
+                <form method="post" action="/student/register/">
+                    <input type="hidden" name="course_id" value="{{ s.course_id }}">
+                    <input type="hidden" name="sec_id" value="{{ s.sec_id }}">
+                    <input type="hidden" name="semester" value="{{ s.semester }}">
+                    <input type="hidden" name="year" value="{{ s.year }}">
+                    <button class="btn btn-sm btn-dark" type="submit">Register</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9">No sections offered in {{ semester }} {{ year }}.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-5">My advisor</h4>
+{% if advisor %}
+<p>{{ advisor.name }} - {{ advisor.email }}{% if advisor.phone_number %} - {{ advisor.phone_number }}{% endif %}</p>
+{% else %}
+<p>No advisor assigned.</p>
+{% endif %}
+{% endblock %}

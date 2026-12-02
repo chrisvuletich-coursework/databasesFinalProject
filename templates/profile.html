@@ -1,0 +1,15 @@
+{% extends 'include/layout.html' %}
+{% block content %}
+<h1>My Profile</h1>
+<p>You can change your information except your ID.</p>
+<form method="post" action="/profile/" class="row g-3">
+    {% for f in fields %}
+    <div class="col-md-3">
+        <label class="form-label">{{ f.label }}</label>
+        <input class="form-control" type="{{ f.type or 'text' }}" name="{{ f.name }}"
+               value="{{ profile[f.name] if profile[f.name] is not none else '' }}" {{ 'readonly' if f.key }}>
+    </div>
+    {% endfor %}
+    <div class="col-12"><button class="btn btn-dark" type="submit">Save</button></div>
+</form>
+{% endblock %}

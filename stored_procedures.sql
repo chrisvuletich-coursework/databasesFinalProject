@@ -1,5 +1,6 @@
 
 DELIMITER //
+-- CRUD instructor
 
 DROP PROCEDURE IF EXISTS create_instructor//
 
@@ -77,6 +78,8 @@ BEGIN
         WHERE ID = p_id;
     END IF;
 END//
+
+-- CRUD student
 
 DROP PROCEDURE IF EXISTS create_student//
 
@@ -156,6 +159,8 @@ BEGIN
         WHERE ID = p_id;
     END IF;
 END//
+
+-- CRUD Section
 
 DROP PROCEDURE IF EXISTS create_section//
 
@@ -252,6 +257,8 @@ BEGIN
     END IF;
 END//
 
+-- CRUD course
+
 DROP PROCEDURE IF EXISTS create_course//
 
 CREATE PROCEDURE create_course(
@@ -319,6 +326,8 @@ BEGIN
     END IF;
 END//
 
+-- enroll student
+
 DROP PROCEDURE IF EXISTS enroll_student//
 
 CREATE PROCEDURE enroll_student(
@@ -338,6 +347,8 @@ BEGIN
         p_sec_id, p_semester, p_year, NULL
     );
 END//
+
+-- assign instructor
 
 DROP PROCEDURE IF EXISTS assign_instructor//
 
@@ -359,6 +370,8 @@ BEGIN
     );
 END//
 
+-- change instructor
+
 DROP PROCEDURE IF EXISTS modify_instructor_assignment//
 
 CREATE PROCEDURE modify_instructor_assignment(
@@ -379,6 +392,8 @@ BEGIN
       AND teaches_year = p_year;
 END//
 
+-- remove instructor
+
 DROP PROCEDURE IF EXISTS remove_instructor_assignment//
 
 CREATE PROCEDURE remove_instructor_assignment(
@@ -397,6 +412,8 @@ BEGIN
       AND teaches_year = p_year;
 END//
 
+-- drop student
+
 DROP PROCEDURE IF EXISTS withdraw_student//
 
 CREATE PROCEDURE withdraw_student(
@@ -414,6 +431,8 @@ BEGIN
       AND semester = p_semester
       AND takes_year = p_year;
 END//
+
+-- grade
 
 DROP PROCEDURE IF EXISTS record_grade//
 
@@ -434,6 +453,8 @@ BEGIN
       AND semester = p_semester
       AND takes_year = p_year;
 END//
+
+-- CRUD classroom
 
 DROP PROCEDURE IF EXISTS create_classroom//
 
@@ -499,6 +520,8 @@ BEGIN
           AND room_number = p_room_number;
     END IF;
 END//
+
+-- CRUD department
 
 DROP PROCEDURE IF EXISTS create_department//
 
@@ -571,6 +594,8 @@ BEGIN
         WHERE dept_name = p_dept_name;
     END IF;
 END//
+
+-- CRUD time slot
 
 DROP PROCEDURE IF EXISTS create_time_slot//
 
@@ -659,7 +684,5 @@ BEGIN
           AND start_min = p_start_min;
     END IF;
 END//
-
-
 
 DELIMITER ;

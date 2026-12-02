@@ -426,15 +426,16 @@ VALUES
     );
 
 -- SECTION
-INSERT INTO section (
-    course_id,
-    sec_id,
-    semester,
-    section_year,
-    building,
-    room_number,
-    time_slot_id
-)
+INSERT INTO
+    section (
+        course_id,
+        sec_id,
+        semester,
+        section_year,
+        building,
+        room_number,
+        time_slot_id
+    )
 VALUES
     (
         'CS10001',
@@ -602,3 +603,28 @@ VALUES
     ('20008', '10002'),
     ('20009', '10003'),
     ('20010', '10006');
+
+
+INSERT INTO
+    users
+VALUES
+    ('00001', 'admin', SHA2 ('admin123', 256), 'admin');
+
+INSERT INTO
+    users
+VALUES
+    (
+        '10001',
+        'ajohnson@kent.edu',
+        SHA2 ('password123', 256),
+        'instructor'
+    );
+
+INSERT INTO
+    users
+VALUES
+    (
+        '20001',
+        'etaylor@kent.edu',
+        SHA2 ('password123', 256)
+    );
