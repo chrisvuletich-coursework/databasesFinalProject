@@ -685,4 +685,133 @@ BEGIN
     END IF;
 END//
 
+-- Aditional queries
+
+-- Grade conversion function for the queries below it
+
+DROP FUNCTION IF EXISTS grade_points//
+
+CREATE FUNCTION grade_points(p_grade VARCHAR(2))
+RETURNS DECIMAL(2,1)
+DETERMINISTIC
+NO SQL
+BEGIN
+    RETURN CASE p_grade
+        WHEN 'A+' THEN 4.0
+        WHEN 'A'  THEN 4.0
+        WHEN 'A-' THEN 3.7
+        WHEN 'B+' THEN 3.3
+        WHEN 'B'  THEN 3.0
+        WHEN 'B-' THEN 2.7
+        WHEN 'C+' THEN 2.3
+        WHEN 'C'  THEN 2.0
+        WHEN 'C-' THEN 1.7
+        WHEN 'D+' THEN 1.3
+        WHEN 'D'  THEN 1.0
+        WHEN 'D-' THEN 0.7
+        WHEN 'F'  THEN 0.0
+        ELSE NULL
+    END;
+END//
+
+
+-- Average graded based on department
+
+DROP PROCEDURE IF EXISTS average_grade_by_department//
+
+CREATE PROCEDURE average_grade_by_department()
+BEGIN
+    SELECT course.dept_name,
+        AVG(grade_points(takes.grade)) AS average_grade
+    FROM course
+    JOIN takes ON course.course_id = takes.course_id
+    WHERE takes.grade IS NOT NULL
+    GROUP BY course.dept_name;
+END//
+
+
+-- Average grade of a class across a range of semesters
+
+DROP PROCEDURE IF EXISTS average_course_grade//
+
+CREATE PROCEDURE average_course_grade(
+    IN p_course_id VARCHAR(8),
+    IN p_start_term INT,
+    IN p_end_term INT
+)
+BEGIN
+    SELECT AVG(grade_points(grade)) AS average_grade
+    FROM takes
+    WHERE course_id = p_course_id
+      AND takes_year * 10 +
+          FIELD(semester, 'Winter', 'Spring', 'Summer', 'Fall')
+          BETWEEN p_start_term AND p_end_term;
+END//
+
+
+-- Shows the best and worst performing classes (based on grades) for a selected semester
+
+DROP PROCEDURE IF EXISTS best_worst_classes//
+
+CREATE PROCEDURE best_worst_classes(
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    SELECT course_id, sec_id,
+        AVG(grade_points(grade)) AS average_grade
+    FROM takes
+    WHERE semester = p_semester
+      AND takes_year = p_year
+      AND grade_points(grade) IS NOT NULL
+    GROUP BY course_id, sec_id
+    ORDER BY average_grade DESC, course_id, sec_id
+    LIMIT 1;
+
+    SELECT course_id, sec_id,
+        AVG(grade_points(grade)) AS average_grade
+    FROM takes
+    WHERE semester = p_semester
+      AND takes_year = p_year
+      AND grade_points(grade) IS NOT NULL
+    GROUP BY course_id, sec_id
+    ORDER BY average_grade ASC, course_id, sec_id
+    LIMIT 1;
+END//
+
+
+-- Shows the total number of students (past and current) according to the department
+
+DROP PROCEDURE IF EXISTS students_by_department//
+
+CREATE PROCEDURE students_by_department(
+    IN p_dept_name VARCHAR(20)
+)
+BEGIN
+    SELECT COUNT(*) AS total_students
+    FROM student
+    WHERE dept_name = p_dept_name;
+END//
+
+
+-- Shows the total number of students currently enrolled according to the department
+
+DROP PROCEDURE IF EXISTS enrolled_students_by_department//
+
+CREATE PROCEDURE enrolled_students_by_department(
+    IN p_dept_name VARCHAR(20),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    SELECT COUNT(DISTINCT student.ID) AS total_enrolled
+    FROM student
+    JOIN takes ON student.ID = takes.ID
+    WHERE student.dept_name = p_dept_name
+      AND takes.semester = p_semester
+      AND takes.takes_year = p_year;
+END//
+
+
+
 DELIMITER ;
