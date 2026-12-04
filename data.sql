@@ -626,5 +626,13 @@ VALUES
     (
         '20001',
         'etaylor@kent.edu',
-        SHA2 ('password123', 256)
+        SHA2 ('password123', 256),
+        'student'
     );
+
+INSERT INTO
+    administrator (ID, first_name, middle_initial, last_name, phone_number, email, street, city, state, zip)
+VALUES
+    ('00001', 'Alex',  'J', 'Morgan',  '330-555-0101', 'amorgan@kent.edu',  '100 Campus Way', 'Kent', 'Ohio', '44240'),
+    ('00002', 'Priya', NULL, 'Shah',   '330-555-0102', 'pshah@kent.edu',    '210 University Dr', 'Kent', 'Ohio', '44240'),
+    ('00003', 'Daniel', 'R', 'Prim', '330-555-0103', 'dprim@kent.edu',  '35 Lincoln St', 'Kent', 'Ohio', '44240');

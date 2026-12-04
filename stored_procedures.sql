@@ -812,6 +812,459 @@ BEGIN
       AND takes.takes_year = p_year;
 END//
 
+-- LOGIN
+
+DROP PROCEDURE IF EXISTS login_user//
+
+CREATE PROCEDURE login_user(
+    IN p_username VARCHAR(40),
+    IN p_password VARCHAR(100)
+)
+BEGIN
+    SELECT u.user_id, u.role
+    FROM users u
+    WHERE u.username = p_username
+      AND u.password = SHA2(p_password, 256)
+      AND (
+            u.role = 'admin'
+         OR (u.role = 'instructor' AND EXISTS (
+                SELECT 1 FROM instructor i WHERE i.ID = u.user_id))
+         OR (u.role = 'student' AND EXISTS (
+                SELECT 1 FROM student st WHERE st.ID = u.user_id))
+      );
+END//
+
+
+
+DROP PROCEDURE IF EXISTS update_instructor//
+
+CREATE PROCEDURE update_instructor(
+    IN p_id VARCHAR(5),
+    IN p_first_name VARCHAR(20),
+    IN p_middle_initial CHAR(1),
+    IN p_last_name VARCHAR(20),
+    IN p_dept_name VARCHAR(20),
+    IN p_salary DECIMAL(8,2),
+    IN p_dob_day INT,
+    IN p_dob_month INT,
+    IN p_dob_year INT,
+    IN p_phone VARCHAR(12),
+    IN p_email VARCHAR(40),
+    IN p_street VARCHAR(20),
+    IN p_city VARCHAR(20),
+    IN p_state VARCHAR(20),
+    IN p_zip VARCHAR(20)
+)
+BEGIN
+    UPDATE instructor
+    SET first_name = p_first_name,
+        middle_initial = p_middle_initial,
+        last_name = p_last_name,
+        dept_name = p_dept_name,
+        salary = p_salary,
+        instructor_dob_day = p_dob_day,
+        instructor_dob_month = p_dob_month,
+        instructor_dob_year = p_dob_year,
+        phone_number = p_phone,
+        email = p_email,
+        street = p_street,
+        city = p_city,
+        state = p_state,
+        zip = p_zip
+    WHERE ID = p_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_student//
+
+CREATE PROCEDURE update_student(
+    IN p_id VARCHAR(5),
+    IN p_first_name VARCHAR(20),
+    IN p_middle_initial CHAR(1),
+    IN p_last_name VARCHAR(20),
+    IN p_dept_name VARCHAR(20),
+    IN p_tot_cred INT,
+    IN p_dob_day INT,
+    IN p_dob_month INT,
+    IN p_dob_year INT,
+    IN p_phone VARCHAR(12),
+    IN p_email VARCHAR(40),
+    IN p_street VARCHAR(20),
+    IN p_city VARCHAR(20),
+    IN p_state VARCHAR(20),
+    IN p_zip VARCHAR(20)
+)
+BEGIN
+    UPDATE student
+    SET first_name = p_first_name,
+        middle_initial = p_middle_initial,
+        last_name = p_last_name,
+        dept_name = p_dept_name,
+        tot_cred = p_tot_cred,
+        student_dob_day = p_dob_day,
+        student_dob_month = p_dob_month,
+        student_dob_year = p_dob_year,
+        phone_number = p_phone,
+        email = p_email,
+        street = p_street,
+        city = p_city,
+        state = p_state,
+        zip = p_zip
+    WHERE ID = p_id;
+END//
+
+-- modify info (not ID)
+
+DROP PROCEDURE IF EXISTS read_admin//
+
+CREATE PROCEDURE read_admin(
+    IN p_id VARCHAR(5)
+)
+BEGIN
+    SELECT *
+    FROM administrator
+    WHERE ID = p_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_admin_personal//
+
+CREATE PROCEDURE update_admin_personal(
+    IN p_id VARCHAR(5),
+    IN p_first_name VARCHAR(20),
+    IN p_middle_initial CHAR(1),
+    IN p_last_name VARCHAR(20),
+    IN p_phone VARCHAR(12),
+    IN p_email VARCHAR(40),
+    IN p_street VARCHAR(20),
+    IN p_city VARCHAR(20),
+    IN p_state VARCHAR(20),
+    IN p_zip VARCHAR(20)
+)
+BEGIN
+    UPDATE administrator
+    SET first_name = p_first_name,
+        middle_initial = p_middle_initial,
+        last_name = p_last_name,
+        phone_number = p_phone,
+        email = p_email,
+        street = p_street,
+        city = p_city,
+        state = p_state,
+        zip = p_zip
+    WHERE ID = p_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_instructor_personal//
+
+CREATE PROCEDURE update_instructor_personal(
+    IN p_id VARCHAR(5),
+    IN p_first_name VARCHAR(20),
+    IN p_middle_initial CHAR(1),
+    IN p_last_name VARCHAR(20),
+    IN p_dob_day INT,
+    IN p_dob_month INT,
+    IN p_dob_year INT,
+    IN p_phone VARCHAR(12),
+    IN p_email VARCHAR(40),
+    IN p_street VARCHAR(20),
+    IN p_city VARCHAR(20),
+    IN p_state VARCHAR(20),
+    IN p_zip VARCHAR(20)
+)
+BEGIN
+    UPDATE instructor
+    SET first_name = p_first_name,
+        middle_initial = p_middle_initial,
+        last_name = p_last_name,
+        instructor_dob_day = p_dob_day,
+        instructor_dob_month = p_dob_month,
+        instructor_dob_year = p_dob_year,
+        phone_number = p_phone,
+        email = p_email,
+        street = p_street,
+        city = p_city,
+        state = p_state,
+        zip = p_zip
+    WHERE ID = p_id;
+END//
+
+DROP PROCEDURE IF EXISTS update_student_personal//
+
+CREATE PROCEDURE update_student_personal(
+    IN p_id VARCHAR(5),
+    IN p_first_name VARCHAR(20),
+    IN p_middle_initial CHAR(1),
+    IN p_last_name VARCHAR(20),
+    IN p_dob_day INT,
+    IN p_dob_month INT,
+    IN p_dob_year INT,
+    IN p_phone VARCHAR(12),
+    IN p_email VARCHAR(40),
+    IN p_street VARCHAR(20),
+    IN p_city VARCHAR(20),
+    IN p_state VARCHAR(20),
+    IN p_zip VARCHAR(20)
+)
+BEGIN
+    UPDATE student
+    SET first_name = p_first_name,
+        middle_initial = p_middle_initial,
+        last_name = p_last_name,
+        student_dob_day = p_dob_day,
+        student_dob_month = p_dob_month,
+        student_dob_year = p_dob_year,
+        phone_number = p_phone,
+        email = p_email,
+        street = p_street,
+        city = p_city,
+        state = p_state,
+        zip = p_zip
+    WHERE ID = p_id;
+END//
+
+-- Check sections teaching based on the semester
+DROP PROCEDURE IF EXISTS get_instructor_sections//
+
+CREATE PROCEDURE get_instructor_sections(
+    IN p_instructor_id VARCHAR(5),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    SELECT s.course_id,
+           c.title,
+           s.sec_id,
+           s.semester,
+           s.section_year AS year,
+           s.building,
+           s.room_number,
+           s.time_slot_id,
+           (SELECT COUNT(*) FROM takes t
+            WHERE t.course_id = s.course_id AND t.sec_id = s.sec_id
+              AND t.semester = s.semester AND t.takes_year = s.section_year) AS enrolled
+    FROM teaches te
+    JOIN section s ON s.course_id = te.course_id
+                  AND s.sec_id = te.sec_id
+                  AND s.semester = te.semester
+                  AND s.section_year = te.teaches_year
+    JOIN course c ON c.course_id = s.course_id
+    WHERE te.ID = p_instructor_id
+      AND s.semester = p_semester
+      AND s.section_year = p_year
+    ORDER BY s.course_id, s.sec_id;
+END//
+
+--  Check section roster
+DROP PROCEDURE IF EXISTS get_section_roster//
+
+CREATE PROCEDURE get_section_roster(
+    IN p_course_id VARCHAR(8),
+    IN p_sec_id VARCHAR(8),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    SELECT st.ID,
+           st.first_name,
+           st.last_name,
+           st.email,
+           t.grade
+    FROM takes t
+    JOIN student st ON st.ID = t.ID
+    WHERE t.course_id = p_course_id
+      AND t.sec_id = p_sec_id
+      AND t.semester = p_semester
+      AND t.takes_year = p_year
+    ORDER BY st.last_name, st.first_name;
+END//
+
+--  Add students as advisor
+DROP PROCEDURE IF EXISTS add_advisee//
+
+CREATE PROCEDURE add_advisee(
+    IN p_instructor_id VARCHAR(5),
+    IN p_student_id VARCHAR(5)
+)
+BEGIN
+    INSERT INTO advisor (s_ID, i_ID)
+    VALUES (p_student_id, p_instructor_id)
+    ON DUPLICATE KEY UPDATE i_ID = p_instructor_id;
+END//
+
+-- Remove students as advisor
+DROP PROCEDURE IF EXISTS remove_advisee//
+
+CREATE PROCEDURE remove_advisee(
+    IN p_instructor_id VARCHAR(5),
+    IN p_student_id VARCHAR(5)
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM advisor
+        WHERE s_ID = p_student_id AND i_ID = p_instructor_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Student is not advised by this instructor';
+    ELSE
+        DELETE FROM advisor
+        WHERE s_ID = p_student_id AND i_ID = p_instructor_id;
+    END IF;
+END//
+
+--  list of this instructor's advisees
+DROP PROCEDURE IF EXISTS get_instructor_advisees//
+
+CREATE PROCEDURE get_instructor_advisees(
+    IN p_instructor_id VARCHAR(5)
+)
+BEGIN
+    SELECT st.ID,
+           st.first_name,
+           st.last_name,
+           st.dept_name,
+           st.tot_cred,
+           st.email
+    FROM advisor a
+    JOIN student st ON st.ID = a.s_ID
+    WHERE a.i_ID = p_instructor_id
+    ORDER BY st.last_name, st.first_name;
+END//
+
+-- Add students as advisor
+DROP PROCEDURE IF EXISTS get_students_without_advisor//
+
+CREATE PROCEDURE get_students_without_advisor()
+BEGIN
+    SELECT st.ID,
+           st.first_name,
+           st.last_name
+    FROM student st
+    ORDER BY st.last_name, st.first_name;
+END//
+
+-- Modify course prerequisites 
+DROP PROCEDURE IF EXISTS add_prerequisite//
+
+CREATE PROCEDURE add_prerequisite(
+    IN p_course_id VARCHAR(8),
+    IN p_prereq_id VARCHAR(8)
+)
+BEGIN
+    INSERT INTO prereq (course_id, prereq_id)
+    VALUES (p_course_id, p_prereq_id);
+END//
+
+-- Modify course prerequisites
+DROP PROCEDURE IF EXISTS remove_prerequisite//
+
+CREATE PROCEDURE remove_prerequisite(
+    IN p_course_id VARCHAR(8),
+    IN p_prereq_id VARCHAR(8)
+)
+BEGIN
+    DELETE FROM prereq
+    WHERE course_id = p_course_id
+      AND prereq_id = p_prereq_id;
+END//
+
+-- list prereq
+DROP PROCEDURE IF EXISTS read_prerequisites//
+
+CREATE PROCEDURE read_prerequisites(
+    IN p_course_id VARCHAR(8)
+)
+BEGIN
+    SELECT p.course_id,
+           c.title,
+           p.prereq_id,
+           pc.title AS prereq_title
+    FROM prereq p
+    JOIN course c ON c.course_id = p.course_id
+    JOIN course pc ON pc.course_id = p.prereq_id
+    WHERE p_course_id IS NULL OR p.course_id = p_course_id
+    ORDER BY p.course_id, p.prereq_id;
+END//
+
+-- Check courses based on the semester,status
+
+DROP PROCEDURE IF EXISTS get_student_courses//
+
+CREATE PROCEDURE get_student_courses(
+    IN p_student_id VARCHAR(5),
+    IN p_semester VARCHAR(6),
+    IN p_year INT
+)
+BEGIN
+    SELECT t.course_id,
+           c.title,
+           t.sec_id,
+           t.semester,
+           t.takes_year AS year,
+           c.credits,
+           t.grade,
+           CASE WHEN t.grade IS NULL THEN 'In progress' ELSE 'Completed' END AS status
+    FROM takes t
+    JOIN course c ON c.course_id = t.course_id
+    WHERE t.ID = p_student_id
+      AND (p_semester IS NULL OR t.semester = p_semester)
+      AND (p_year IS NULL OR t.takes_year = p_year)
+    ORDER BY t.takes_year, t.semester, t.course_id;
+END//
+
+-- Check for section's information 
+
+DROP PROCEDURE IF EXISTS get_sections_info//
+
+CREATE PROCEDURE get_sections_info(
+    IN p_semester VARCHAR(6),
+    IN p_year INT,
+    IN p_student_id VARCHAR(5)
+)
+BEGIN
+    SELECT s.course_id,
+           c.title,
+           s.sec_id,
+           s.semester,
+           s.section_year AS year,
+           c.credits,
+           c.dept_name,
+           i.first_name AS instructor_first_name,
+           i.last_name AS instructor_last_name,
+           s.building,
+           s.room_number,
+           cr.capacity,
+           s.time_slot_id,
+           EXISTS (SELECT 1 FROM takes t
+                   WHERE t.ID = p_student_id
+                     AND t.course_id = s.course_id AND t.sec_id = s.sec_id
+                     AND t.semester = s.semester AND t.takes_year = s.section_year) AS registered
+    FROM section s
+    JOIN course c ON c.course_id = s.course_id
+    LEFT JOIN classroom cr ON cr.building = s.building AND cr.room_number = s.room_number
+    LEFT JOIN teaches te ON te.course_id = s.course_id AND te.sec_id = s.sec_id
+                        AND te.semester = s.semester AND te.teaches_year = s.section_year
+    LEFT JOIN instructor i ON i.ID = te.ID
+    WHERE s.semester = p_semester
+      AND s.section_year = p_year
+    ORDER BY s.course_id, s.sec_id;
+END//
+
+-- Check for advisor's information
+DROP PROCEDURE IF EXISTS get_student_advisor//
+
+CREATE PROCEDURE get_student_advisor(
+    IN p_student_id VARCHAR(5)
+)
+BEGIN
+    SELECT i.first_name,
+           i.last_name,
+           i.dept_name,
+           i.email,
+           i.phone_number
+    FROM advisor a
+    JOIN instructor i ON i.ID = a.i_ID
+    WHERE a.s_ID = p_student_id;
+END//
+
 
 
 DELIMITER ;

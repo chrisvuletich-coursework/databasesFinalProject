@@ -14,16 +14,16 @@
     <div class="col-auto"><button class="btn btn-dark" type="submit">Show</button></div>
 </form>
 <table class="table table-striped bg-white">
-    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Room</th><th>Time</th><th>Students</th><th></th></tr></thead>
+    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Building</th><th>Room</th><th>Time slot</th><th>Students</th><th></th></tr></thead>
     <tbody>
         {% for s in sections %}
         <tr>
             <td>{{ s.course_id }}</td><td>{{ s.title }}</td><td>{{ s.sec_id }}</td>
-            <td>{{ s.room or '' }}</td><td>{{ s.time or '' }}</td><td>{{ s.enrolled }}</td>
+            <td>{{ s.building or '' }}</td><td>{{ s.room_number or '' }}</td><td>{{ s.time_slot_id or '' }}</td><td>{{ s.enrolled }}</td>
             <td><a class="btn btn-sm btn-outline-dark" href="/instructor/?semester={{ s.semester|urlencode }}&year={{ s.year }}&course_id={{ s.course_id|urlencode }}&sec_id={{ s.sec_id|urlencode }}">Roster</a></td>
         </tr>
         {% else %}
-        <tr><td colspan="7">No sections in {{ semester }} {{ year }}.</td></tr>
+        <tr><td colspan="8">No sections in {{ semester }} {{ year }}.</td></tr>
         {% endfor %}
     </tbody>
 </table>
@@ -35,10 +35,10 @@
     <tbody>
         {% for st in roster %}
         <tr>
-            <td>{{ st.id }}</td><td>{{ st.name }}</td><td>{{ st.grade or '' }}</td>
+            <td>{{ st.ID }}</td><td>{{ st.first_name }} {{ st.last_name }}</td><td>{{ st.grade or '' }}</td>
             <td>
                 <form method="post" action="/instructor/grade/" class="d-flex gap-2">
-                    <input type="hidden" name="student_id" value="{{ st.id }}">
+                    <input type="hidden" name="student_id" value="{{ st.ID }}">
                     <input type="hidden" name="course_id" value="{{ section.course_id }}">
                     <input type="hidden" name="sec_id" value="{{ section.sec_id }}">
                     <input type="hidden" name="semester" value="{{ section.semester }}">
@@ -51,8 +51,8 @@
                 </form>
             </td>
             <td>
-                <form method="post" action="/instructor/remove-student/" onsubmit="return confirm('Remove {{ st.name }} from this section?');">
-                    <input type="hidden" name="student_id" value="{{ st.id }}">
+                <form method="post" action="/instructor/remove-student/" onsubmit="return confirm('Remove {{ st.first_name }} {{ st.last_name }} from this section?');">
+                    <input type="hidden" name="student_id" value="{{ st.ID }}">
                     <input type="hidden" name="course_id" value="{{ section.course_id }}">
                     <input type="hidden" name="sec_id" value="{{ section.sec_id }}">
                     <input type="hidden" name="semester" value="{{ section.semester }}">
@@ -73,7 +73,7 @@
     <div class="col-md-4">
         <select class="form-select" name="student_id" required>
             <option value="">Student...</option>
-            {% for s in available_students %}<option value="{{ s.id }}">{{ s.id }} - {{ s.name }}</option>{% endfor %}
+            {% for s in available_students %}<option value="{{ s.ID }}">{{ s.ID }} - {{ s.first_name }} {{ s.last_name }}</option>{% endfor %}
         </select>
     </div>
     <div class="col-auto"><button class="btn btn-dark" type="submit">Add as advisee</button></div>
@@ -83,10 +83,10 @@
     <tbody>
         {% for s in advisees %}
         <tr>
-            <td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.dept_name or '' }}</td><td>{{ s.email }}</td>
+            <td>{{ s.ID }}</td><td>{{ s.first_name }} {{ s.last_name }}</td><td>{{ s.dept_name or '' }}</td><td>{{ s.email }}</td>
             <td>
                 <form method="post" action="/instructor/advisees/remove" onsubmit="return confirm('Remove this advisee?');">
-                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                    <input type="hidden" name="student_id" value="{{ s.ID }}">
                     <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
                 </form>
             </td>

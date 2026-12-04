@@ -153,7 +153,7 @@ CREATE TABLE
         FOREIGN KEY (s_ID) REFERENCES student (ID) ON DELETE CASCADE
     );
 
--- Administrator profile (the PDF gives administrators "modify personal information, except ID")
+-- Administrator  
 CREATE TABLE
     administrator (
         ID VARCHAR(5) NOT NULL,
