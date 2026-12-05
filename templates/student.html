@@ -41,12 +41,13 @@
 
 <h4 class="mt-5">Available sections - {{ semester }} {{ year }}</h4>
 <table class="table table-striped bg-white">
-    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Credits</th><th>Instructor</th><th>Room</th><th>Time</th><th>Prerequisites</th><th></th></tr></thead>
+    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Credits</th><th>Instructor</th><th>Building</th><th>Room</th><th>Time slot</th><th></th></tr></thead>
     <tbody>
         {% for s in sections %}
         <tr>
             <td>{{ s.course_id }}</td><td>{{ s.title }}</td><td>{{ s.sec_id }}</td><td>{{ s.credits }}</td>
-            <td>{{ s.instructor or '' }}</td><td>{{ s.room or '' }}</td><td>{{ s.time or '' }}</td><td>{{ s.prereqs or '' }}</td>
+            <td>{% if s.instructor_last_name %}{{ s.instructor_first_name }} {{ s.instructor_last_name }}{% endif %}</td>
+            <td>{{ s.building or '' }}</td><td>{{ s.room_number or '' }}</td><td>{{ s.time_slot_id or '' }}</td>
             <td>
                 {% if s.registered %}Registered{% else %}
                 <form method="post" action="/student/register/">
@@ -67,7 +68,7 @@
 
 <h4 class="mt-5">My advisor</h4>
 {% if advisor %}
-<p>{{ advisor.name }} - {{ advisor.email }}{% if advisor.phone_number %} - {{ advisor.phone_number }}{% endif %}</p>
+<p>{{ advisor.first_name }} {{ advisor.last_name }} - {{ advisor.email }}{% if advisor.phone_number %} - {{ advisor.phone_number }}{% endif %}</p>
 {% else %}
 <p>No advisor assigned.</p>
 {% endif %}
