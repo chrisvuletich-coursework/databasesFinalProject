@@ -18,9 +18,7 @@
                     {% endfor %}
                 </select>
                 {% else %}
-                <input class="form-control" type="{{ f.type or 'text' }}" name="{{ f.name }}"
-                       value="{{ editing[f.name] if editing and editing[f.name] is not none else '' }}"
-                       {{ 'required' if f.required }} {{ 'readonly' if editing and f.key }}>
+                <input class="form-control" type="{{ f.type or 'text' }}" name="{{ f.name }}"value="{{ editing[f.name] if editing and editing[f.name] is not none else '' }}"{{ 'required' if f.required }} {{ 'readonly' if editing and f.key }}>
                 {% endif %}
             </div>
             {% endfor %}
@@ -43,7 +41,7 @@
             <td class="text-nowrap">
                 <a class="btn btn-sm btn-outline-dark" href="{{ base_url }}?edit={{ row._pk|urlencode }}">Edit</a>
                 <form method="post" action="{{ base_url }}delete" class="d-inline"
-                      onsubmit="return confirm('Delete this {{ singular|lower }}?');">
+                    onsubmit="return confirm('Delete this {{ singular|lower }}?');">
                     <input type="hidden" name="pk" value="{{ row._pk }}">
                     <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
                 </form>

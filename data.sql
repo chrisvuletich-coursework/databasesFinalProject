@@ -608,7 +608,10 @@ VALUES
 INSERT INTO
     users
 VALUES
-    ('00001', 'admin', SHA2 ('admin123', 256), 'admin');
+    ('00001', 
+    'amorgan@kent.edu', 
+    SHA2 ('admin123', 256), 
+    'admin');
 
 INSERT INTO
     users
