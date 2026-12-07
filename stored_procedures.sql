@@ -68,7 +68,7 @@ CREATE PROCEDURE delete_instructor(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM teaches WHERE ID = p_id
+        SELECT * FROM teaches WHERE ID = p_id
     ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT =
@@ -147,9 +147,9 @@ CREATE PROCEDURE delete_student(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM takes WHERE ID = p_id
+        SELECT * FROM takes WHERE ID = p_id
     ) OR EXISTS (
-        SELECT 1 FROM advisor WHERE s_ID = p_id
+        SELECT * FROM advisor WHERE s_ID = p_id
     ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT =
@@ -233,13 +233,13 @@ CREATE PROCEDURE delete_section(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM takes
+        SELECT * FROM takes
         WHERE course_id = p_course_id
           AND sec_id = p_sec_id
           AND semester = p_semester
           AND takes_year = p_year
     ) OR EXISTS (
-        SELECT 1 FROM teaches
+        SELECT * FROM teaches
         WHERE course_id = p_course_id
           AND sec_id = p_sec_id
           AND semester = p_semester
@@ -310,10 +310,10 @@ CREATE PROCEDURE delete_course(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM section
+        SELECT * FROM section
         WHERE course_id = p_course_id
     ) OR EXISTS (
-        SELECT 1 FROM prereq
+        SELECT * FROM prereq
         WHERE course_id = p_course_id
            OR prereq_id = p_course_id
     ) THEN
@@ -507,7 +507,7 @@ CREATE PROCEDURE delete_classroom(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM section
+        SELECT * FROM section
         WHERE building = p_building
           AND room_number = p_room_number
     ) THEN
@@ -577,13 +577,13 @@ CREATE PROCEDURE delete_department(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM instructor
+        SELECT * FROM instructor
         WHERE dept_name = p_dept_name
     ) OR EXISTS (
-        SELECT 1 FROM student
+        SELECT * FROM student
         WHERE dept_name = p_dept_name
     ) OR EXISTS (
-        SELECT 1 FROM course
+        SELECT * FROM course
         WHERE dept_name = p_dept_name
     ) THEN
         SIGNAL SQLSTATE '45000'
@@ -667,7 +667,7 @@ CREATE PROCEDURE delete_time_slot(
 )
 BEGIN
     IF EXISTS (
-        SELECT 1 FROM section
+        SELECT * FROM section
         WHERE time_slot_id = p_time_slot_id
     ) AND (
         SELECT COUNT(*) FROM time_slot
@@ -821,16 +821,16 @@ CREATE PROCEDURE login_user(
     IN p_password VARCHAR(100)
 )
 BEGIN
-    SELECT u.user_id, u.role
-    FROM users u
-    WHERE u.username = p_username
-      AND u.password = SHA2(p_password, 256)
+    SELECT users.user_id, users.role
+    FROM users
+    WHERE users.username = p_username
+      AND users.password = SHA2(p_password, 256)
       AND (
-            u.role = 'admin'
-         OR (u.role = 'instructor' AND EXISTS (
-                SELECT 1 FROM instructor i WHERE i.ID = u.user_id))
-         OR (u.role = 'student' AND EXISTS (
-                SELECT 1 FROM student st WHERE st.ID = u.user_id))
+            users.role = 'admin'
+         OR (users.role = 'instructor' AND EXISTS (
+                SELECT * FROM instructor i WHERE i.ID = users.user_id))
+         OR (users.role = 'student' AND EXISTS (
+                SELECT * FROM student st WHERE st.ID = users.user_id))
       );
 END//
 
@@ -1030,27 +1030,27 @@ CREATE PROCEDURE get_instructor_sections(
     IN p_year INT
 )
 BEGIN
-    SELECT s.course_id,
-           c.title,
-           s.sec_id,
-           s.semester,
-           s.section_year AS year,
-           s.building,
-           s.room_number,
-           s.time_slot_id,
-           (SELECT COUNT(*) FROM takes t
-            WHERE t.course_id = s.course_id AND t.sec_id = s.sec_id
-              AND t.semester = s.semester AND t.takes_year = s.section_year) AS enrolled
-    FROM teaches te
-    JOIN section s ON s.course_id = te.course_id
-                  AND s.sec_id = te.sec_id
-                  AND s.semester = te.semester
-                  AND s.section_year = te.teaches_year
-    JOIN course c ON c.course_id = s.course_id
-    WHERE te.ID = p_instructor_id
-      AND s.semester = p_semester
-      AND s.section_year = p_year
-    ORDER BY s.course_id, s.sec_id;
+    SELECT section.course_id,
+           course.title,
+           section.sec_id,
+           section.semester,
+           section.section_year AS year,
+           section.building,
+           section.room_number,
+           section.time_slot_id,
+           (SELECT COUNT(*) FROM takes
+            WHERE takes.course_id = section.course_id AND takes.sec_id = section.sec_id
+              AND takes.semester = section.semester AND takes.takes_year = section.section_year) AS enrolled
+    FROM teaches
+    JOIN section ON section.course_id = teaches.course_id
+                  AND section.sec_id = teaches.sec_id
+                  AND section.semester = teaches.semester
+                  AND section.section_year = teaches.teaches_year
+    JOIN course ON course.course_id = section.course_id
+    WHERE teaches.ID = p_instructor_id
+      AND section.semester = p_semester
+      AND section.section_year = p_year
+    ORDER BY section.course_id, section.sec_id;
 END//
 
 --  Check section roster
@@ -1063,18 +1063,18 @@ CREATE PROCEDURE get_section_roster(
     IN p_year INT
 )
 BEGIN
-    SELECT st.ID,
-           st.first_name,
-           st.last_name,
-           st.email,
-           t.grade
-    FROM takes t
-    JOIN student st ON st.ID = t.ID
-    WHERE t.course_id = p_course_id
-      AND t.sec_id = p_sec_id
-      AND t.semester = p_semester
-      AND t.takes_year = p_year
-    ORDER BY st.last_name, st.first_name;
+    SELECT student.ID,
+           student.first_name,
+           student.last_name,
+           student.email,
+           takes.grade
+    FROM takes
+    JOIN student ON student.ID = takes.ID
+    WHERE takes.course_id = p_course_id
+      AND takes.sec_id = p_sec_id
+      AND takes.semester = p_semester
+      AND takes.takes_year = p_year
+    ORDER BY student.last_name, student.first_name;
 END//
 
 --  Add students as advisor
@@ -1099,7 +1099,7 @@ CREATE PROCEDURE remove_advisee(
 )
 BEGIN
     IF NOT EXISTS (
-        SELECT 1 FROM advisor
+        SELECT * FROM advisor
         WHERE s_ID = p_student_id AND i_ID = p_instructor_id
     ) THEN
         SIGNAL SQLSTATE '45000'
@@ -1117,16 +1117,16 @@ CREATE PROCEDURE get_instructor_advisees(
     IN p_instructor_id VARCHAR(5)
 )
 BEGIN
-    SELECT st.ID,
-           st.first_name,
-           st.last_name,
-           st.dept_name,
-           st.tot_cred,
-           st.email
-    FROM advisor a
-    JOIN student st ON st.ID = a.s_ID
-    WHERE a.i_ID = p_instructor_id
-    ORDER BY st.last_name, st.first_name;
+    SELECT student.ID,
+           student.first_name,
+           student.last_name,
+           student.dept_name,
+           student.tot_cred,
+           student.email
+    FROM advisor
+    JOIN student ON student.ID = advisor.s_ID
+    WHERE advisor.i_ID = p_instructor_id
+    ORDER BY student.last_name, student.first_name;
 END//
 
 -- Add students as advisor
@@ -1134,11 +1134,11 @@ DROP PROCEDURE IF EXISTS get_students_without_advisor//
 
 CREATE PROCEDURE get_students_without_advisor()
 BEGIN
-    SELECT st.ID,
-           st.first_name,
-           st.last_name
-    FROM student st
-    ORDER BY st.last_name, st.first_name;
+    SELECT student.ID,
+           student.first_name,
+           student.last_name
+    FROM student 
+    ORDER BY student.last_name, student.first_name;
 END//
 
 -- Modify course prerequisites 
@@ -1173,15 +1173,16 @@ CREATE PROCEDURE read_prerequisites(
     IN p_course_id VARCHAR(8)
 )
 BEGIN
-    SELECT p.course_id,
-           c.title,
-           p.prereq_id,
-           pc.title AS prereq_title
-    FROM prereq p
-    JOIN course c ON c.course_id = p.course_id
-    JOIN course pc ON pc.course_id = p.prereq_id
-    WHERE p_course_id IS NULL OR p.course_id = p_course_id
-    ORDER BY p.course_id, p.prereq_id;
+    SELECT prereq.course_id,
+           course.title,
+           prereq.prereq_id,
+           (SELECT course.title
+                FROM course
+                WHERE course.course_id = prereq.prereq_id) AS prereq_title
+    FROM prereq
+    JOIN course ON course.course_id = prereq.course_id
+    WHERE p_course_id IS NULL OR prereq.course_id = p_course_id
+    ORDER BY prereq.course_id, prereq.prereq_id;
 END//
 
 -- Check courses based on the semester,status
@@ -1194,20 +1195,20 @@ CREATE PROCEDURE get_student_courses(
     IN p_year INT
 )
 BEGIN
-    SELECT t.course_id,
-           c.title,
-           t.sec_id,
-           t.semester,
-           t.takes_year AS year,
-           c.credits,
-           t.grade,
-           CASE WHEN t.grade IS NULL THEN 'In progress' ELSE 'Completed' END AS status
-    FROM takes t
-    JOIN course c ON c.course_id = t.course_id
-    WHERE t.ID = p_student_id
-      AND (p_semester IS NULL OR t.semester = p_semester)
-      AND (p_year IS NULL OR t.takes_year = p_year)
-    ORDER BY t.takes_year, t.semester, t.course_id;
+    SELECT takes.course_id,
+           course.title,
+           takes.sec_id,
+           takes.semester,
+           takes.takes_year AS year,
+           course.credits,
+           takes.grade,
+           CASE WHEN takes.grade IS NULL THEN 'In progress' ELSE 'Completed' END AS status
+    FROM takes
+    JOIN course ON course.course_id = takes.course_id
+    WHERE takes.ID = p_student_id
+      AND (p_semester IS NULL OR takes.semester = p_semester)
+      AND (p_year IS NULL OR takes.takes_year = p_year)
+    ORDER BY takes.takes_year, takes.semester, takes.course_id;
 END//
 
 -- Check for section's information 
@@ -1220,32 +1221,32 @@ CREATE PROCEDURE get_sections_info(
     IN p_student_id VARCHAR(5)
 )
 BEGIN
-    SELECT s.course_id,
-           c.title,
-           s.sec_id,
-           s.semester,
-           s.section_year AS year,
-           c.credits,
-           c.dept_name,
-           i.first_name AS instructor_first_name,
-           i.last_name AS instructor_last_name,
-           s.building,
-           s.room_number,
-           cr.capacity,
-           s.time_slot_id,
-           EXISTS (SELECT 1 FROM takes t
-                   WHERE t.ID = p_student_id
-                     AND t.course_id = s.course_id AND t.sec_id = s.sec_id
-                     AND t.semester = s.semester AND t.takes_year = s.section_year) AS registered
-    FROM section s
-    JOIN course c ON c.course_id = s.course_id
-    LEFT JOIN classroom cr ON cr.building = s.building AND cr.room_number = s.room_number
-    LEFT JOIN teaches te ON te.course_id = s.course_id AND te.sec_id = s.sec_id
-                        AND te.semester = s.semester AND te.teaches_year = s.section_year
-    LEFT JOIN instructor i ON i.ID = te.ID
-    WHERE s.semester = p_semester
-      AND s.section_year = p_year
-    ORDER BY s.course_id, s.sec_id;
+    SELECT section.course_id,
+           course.title,
+           section.sec_id,
+           section.semester,
+           section.section_year AS year,
+           course.credits,
+           course.dept_name,
+           instructor.first_name AS instructor_first_name,
+           instructor.last_name AS instructor_last_name,
+           section.building,
+           section.room_number,
+           classroom.capacity,
+           section.time_slot_id,
+           EXISTS (SELECT * FROM takes
+                   WHERE takes.ID = p_student_id
+                     AND takes.course_id = section.course_id AND takes.sec_id = section.sec_id
+                     AND takes.semester = section.semester AND takes.takes_year = section.section_year) AS registered
+    FROM section
+    JOIN course ON course.course_id = section.course_id
+    LEFT JOIN classroom ON classroom.building = section.building AND classroom.room_number = section.room_number
+    LEFT JOIN teaches ON teaches.course_id = section.course_id AND teaches.sec_id = section.sec_id
+                        AND teaches.semester = section.semester AND teaches.teaches_year = section.section_year
+    LEFT JOIN instructor ON instructor.ID = teaches.ID
+    WHERE section.semester = p_semester
+      AND section.section_year = p_year
+    ORDER BY section.course_id, section.sec_id;
 END//
 
 -- Check for advisor's information
@@ -1255,14 +1256,14 @@ CREATE PROCEDURE get_student_advisor(
     IN p_student_id VARCHAR(5)
 )
 BEGIN
-    SELECT i.first_name,
-           i.last_name,
-           i.dept_name,
-           i.email,
-           i.phone_number
-    FROM advisor a
-    JOIN instructor i ON i.ID = a.i_ID
-    WHERE a.s_ID = p_student_id;
+    SELECT instructor.first_name,
+           instructor.last_name,
+           instructor.dept_name,
+           instructor.email,
+           instructor.phone_number
+    FROM advisor
+    JOIN instructor ON instructor.ID = advisor.i_ID
+    WHERE advisor.s_ID = p_student_id;
 END//
 
 
